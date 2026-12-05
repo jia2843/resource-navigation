@@ -1,0 +1,371 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#5524e8">
+<title>紫云资源 - 优质资源分享平台</title>
+<style>
+:root {
+  --purple:#672cff;
+  --blue:#3988ff;
+  --dark:#252044;
+  --muted:#8589a4;
+  --bg:#f4f3ff;
+}
+* {box-sizing:border-box;margin:0;padding:0}
+body {
+  font-family:Arial,"Microsoft YaHei",sans-serif;
+  background:var(--bg);
+  color:#24213b;
+  padding-bottom:90px;
+}
+button,input {font:inherit}
+button {cursor:pointer;border:0}
+.top {
+  background:linear-gradient(120deg,#792bfa,#343bdb,#397fff);
+  color:white;
+  padding:22px 18px 25px;
+  border-radius:0 0 26px 26px;
+}
+.brand {
+  display:flex;align-items:center;
+  justify-content:space-between;
+  margin-bottom:20px;
+}
+.logo {display:flex;align-items:center;gap:10px}
+.logo-icon {font-size:35px}
+.logo h1 {font-size:23px}
+.logo p {font-size:12px;opacity:.85;margin-top:4px}
+.top-icons {font-size:23px}
+.search {
+  display:flex;background:white;
+  padding:6px;border-radius:30px;
+  box-shadow:0 5px 20px #24108044;
+}
+.search input {
+  flex:1;min-width:0;border:0;outline:0;
+  padding:12px 14px;color:#333;
+  background:transparent;font-size:14px;
+}
+.search button {
+  color:white;background:linear-gradient(120deg,#8c40ff,#5522eb);
+  border-radius:25px;padding:0 22px;font-weight:bold;
+}
+.container {padding:16px}
+.categories {
+  display:grid;grid-template-columns:repeat(5,1fr);
+  gap:7px;background:white;border-radius:18px;
+  padding:17px 7px;margin-bottom:18px;
+  box-shadow:0 5px 20px #5540a00d;
+}
+.category {text-align:center;cursor:pointer;font-size:12px}
+.category .emoji {
+  width:43px;height:43px;border-radius:14px;
+  display:grid;place-items:center;margin:0 auto 8px;
+  font-size:23px;color:white;
+  background:linear-gradient(135deg,#398dff,#673cff);
+}
+.category:nth-child(2) .emoji {background:linear-gradient(135deg,#21d99a,#00a978)}
+.category:nth-child(3) .emoji {background:linear-gradient(135deg,#ffbb48,#ff7b19)}
+.category:nth-child(4) .emoji {background:linear-gradient(135deg,#ff70a8,#e73587)}
+.category:nth-child(5) .emoji {background:linear-gradient(135deg,#a45aff,#7028ec)}
+.ad {
+  border-radius:18px;overflow:hidden;
+  color:white;padding:20px;margin-bottom:15px;
+  position:relative;
+  background:linear-gradient(110deg,#1539a5,#176fdf,#7737ed);
+  min-height:145px;
+}
+.ad-label {
+  position:absolute;top:0;left:0;
+  background:#ff9b17;padding:5px 12px;
+  font-size:11px;border-radius:0 0 10px 0;
+}
+.ad h2 {font-size:22px;margin:18px 0 9px}
+.ad p {font-size:13px;opacity:.9;margin-bottom:15px}
+.ad button {
+  background:#ffce42;color:#33204c;
+  padding:10px 19px;border-radius:22px;font-weight:bold;
+}
+.vip-ad {
+  background:linear-gradient(110deg,#5420b9,#a34be9);
+  padding:15px;border-radius:15px;
+  color:white;margin-bottom:20px;
+  display:flex;align-items:center;justify-content:space-between;
+  gap:8px;font-size:14px;
+}
+.vip-ad button {
+  background:#ffd45a;color:#402080;
+  border-radius:20px;padding:9px 12px;font-weight:bold;
+  white-space:nowrap;
+}
+.section {margin:21px 0}
+.section-title {
+  display:flex;align-items:center;
+  justify-content:space-between;margin-bottom:13px;
+}
+.section-title h2 {font-size:19px}
+.section-title span {font-size:12px;color:var(--muted)}
+.resources {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+}
+.resource {
+  background:white;border-radius:16px;
+  padding:12px;box-shadow:0 4px 15px #42318a0c;
+  min-width:0;
+}
+.cover {
+  height:100px;border-radius:12px;
+  display:grid;place-items:center;
+  font-size:42px;color:white;
+  background:linear-gradient(135deg,#398bff,#713bfa);
+  margin-bottom:10px;
+}
+.resource:nth-child(2) .cover {background:linear-gradient(135deg,#ed75b2,#883cf1)}
+.resource:nth-child(3) .cover {background:linear-gradient(135deg,#ffad43,#ed7040)}
+.resource:nth-child(4) .cover {background:linear-gradient(135deg,#28c9b0,#2478df)}
+.resource h3 {font-size:14px;margin-bottom:8px}
+.tags {font-size:11px;color:#7653df;margin-bottom:9px}
+.stats {font-size:11px;color:#8589a4;margin-bottom:10px}
+.download {
+  width:100%;padding:10px;border-radius:22px;
+  color:white;font-weight:bold;
+  background:linear-gradient(100deg,#8a43ff,#5528e8);
+}
+.rank-box {
+  background:white;border-radius:16px;padding:5px 14px;
+}
+.rank-item {
+  display:flex;align-items:center;gap:12px;
+  padding:13px 0;border-bottom:1px solid #f0eef8;
+  font-size:13px;
+}
+.rank-item:last-child {border:0}
+.rank-num {font-size:19px}
+.rank-name {flex:1}
+.rank-count {color:#f47738;font-size:12px}
+.invite {
+  background:linear-gradient(110deg,#792bfa,#397fff);
+  border-radius:17px;padding:18px;color:white;
+  display:flex;align-items:center;justify-content:space-between;
+  gap:10px;margin:20px 0;
+}
+.invite h2 {font-size:17px;margin-bottom:7px}
+.invite p {font-size:12px;opacity:.9}
+.invite button {
+  background:#ffcf45;padding:11px 13px;
+  border-radius:22px;font-weight:bold;white-space:nowrap;
+}
+.bottom {
+  position:fixed;bottom:0;left:0;right:0;
+  height:72px;background:#fff;
+  display:flex;justify-content:space-around;
+  align-items:center;box-shadow:0 -4px 20px #31208012;
+  z-index:10;
+}
+.nav-item {
+  color:#7f8099;text-align:center;
+  font-size:11px;cursor:pointer;
+  flex:1;
+}
+.nav-item b {display:block;font-size:22px;margin-bottom:3px}
+.nav-item.active {color:#672cff}
+.nav-item.publish b {
+  background:linear-gradient(135deg,#9146ff,#5624e9);
+  color:white;width:48px;height:48px;
+  line-height:48px;border-radius:50%;
+  margin:-23px auto 2px;
+  box-shadow:0 5px 15px #692cff55;
+}
+.empty {display:none;text-align:center;color:#999;padding:25px}
+@media(min-width:700px) {
+  .container {max-width:850px;margin:auto}
+  .top {padding-left:max(18px,calc((100% - 814px)/2));padding-right:max(18px,calc((100% - 814px)/2))}
+  .resources {grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <div class="logo">
+      <div class="logo-icon">☁️</div>
+      <div>
+        <h1>紫云资源</h1>
+        <p>海量资源 · 免费分享 · 一站获取</p>
+      </div>
+    </div>
+    <div class="top-icons">🔔　👤</div>
+  </div>
+  <div class="search">
+    <input id="searchInput" placeholder="搜索软件、影视、教程、模板..." oninput="searchResources()">
+    <button onclick="searchResources()">搜索</button>
+  </div>
+</header>
+
+<main class="container">
+
+  <section class="categories">
+    <div class="category" onclick="filterCategory('软件工具')">
+      <div class="emoji">▣</div>软件工具
+    </div>
+    <div class="category" onclick="filterCategory('影视资源')">
+      <div class="emoji">▶</div>影视资源
+    </div>
+    <div class="category" onclick="filterCategory('学习教程')">
+      <div class="emoji">🎓</div>学习教程
+    </div>
+    <div class="category" onclick="filterCategory('设计素材')">
+      <div class="emoji">🎨</div>设计素材
+    </div>
+    <div class="category" onclick="filterCategory('全部')">
+      <div class="emoji">▦</div>更多分类
+    </div>
+  </section>
+
+  <!-- 广告位 A：首页顶部轮播广告 -->
+  <section class="ad">
+    <span class="ad-label">广告</span>
+    <h2 id="adTitle">高效办公 · 从这里开始</h2>
+    <p id="adDescription">精选办公软件，提升工作效率</p>
+    <button onclick="adClick()">立即查看 →</button>
+  </section>
+
+  <!-- 广告位 B：VIP 横幅广告 -->
+  <section class="vip-ad">
+    <div>
+      <strong>👑 限时优惠：开通 VIP 会员</strong>
+      <p style="margin-top:6px;font-size:12px">享受更多资源服务与特权</p>
+    </div>
+    <button onclick="alert('会员服务即将开放')">立即了解 →</button>
+  </section>
+
+  <section class="section">
+    <div class="section-title">
+      <h2>🔥 热门推荐</h2>
+      <span>精选资源</span>
+    </div>
+    <div class="resources" id="resourceList">
+
+      <article class="resource" data-category="软件工具">
+        <div class="cover">🖥️</div>
+        <h3>Windows 办公工具合集</h3>
+        <div class="tags">办公工具 · 实用软件</div>
+        <div class="stats">⬇ 12.5万　⭐ 4.9</div>
+        <button class="download" onclick="resourceClick('Windows 办公工具合集')">查看资源</button>
+      </article>
+
+      <article class="resource" data-category="设计素材">
+        <div class="cover">🎨</div>
+        <h3>AI 设计素材合集</h3>
+        <div class="tags">设计素材 · 高清图片</div>
+        <div class="stats">⬇ 8.7万　⭐ 4.8</div>
+        <button class="download" onclick="resourceClick('AI 设计素材合集')">查看资源</button>
+      </article>
+
+      <article class="resource" data-category="学习教程">
+        <div class="cover">📚</div>
+        <h3>视频剪辑学习教程</h3>
+        <div class="tags">视频教程 · 入门学习</div>
+        <div class="stats">⬇ 6.7万　⭐ 4.7</div>
+        <button class="download" onclick="resourceClick('视频剪辑学习教程')">查看资源</button>
+      </article>
+
+      <article class="resource" data-category="影视资源">
+        <div class="cover">🎬</div>
+        <h3>影视制作素材精选</h3>
+        <div class="tags">影视资源 · 素材分享</div>
+        <div class="stats">⬇ 5.2万　⭐ 4.8</div>
+        <button class="download" onclick="resourceClick('影视制作素材精选')">查看资源</button>
+      </article>
+
+    </div>
+    <div class="empty" id="empty">没有找到相关资源</div>
+  </section>
+
+  <section class="section">
+    <div class="section-title">
+      <h2>🏆 资源排行榜</h2>
+      <span>热门榜单 →</span>
+    </div>
+    <div class="rank-box">
+      <div class="rank-item"><span class="rank-num">🥇</span><span class="rank-name">办公软件工具合集</span><span class="rank-count">🔥 热门</span></div>
+      <div class="rank-item"><span class="rank-num">🥈</span><span class="rank-name">AI 设计素材包</span><span class="rank-count">🔥 推荐</span></div>
+      <div class="rank-item"><span class="rank-num">🥉</span><span class="rank-name">视频剪辑教程</span><span class="rank-count">🔥 精选</span></div>
+    </div>
+  </section>
+
+  <!-- 邀请好友活动 -->
+  <section class="invite">
+    <div>
+      <h2>🎁 邀请好友，一起分享资源</h2>
+      <p>注册成为会员，参与邀请奖励活动</p>
+    </div>
+    <button onclick="alert('邀请中心即将开放')">立即邀请 →</button>
+  </section>
+
+  <section class="section">
+    <div class="section-title">
+      <h2>📢 商家广告合作</h2>
+      <span>广告招商</span>
+    </div>
+    <div style="background:white;padding:17px;border-radius:15px;font-size:13px;line-height:2">
+      欢迎商家入驻，购买首页轮播、资源列表及详情页广告位。
+      <br>
+      <button class="download" onclick="alert('广告合作功能即将开放')">申请广告投放</button>
+    </div>
+  </section>
+
+</main>
+
+<nav class="bottom">
+  <div class="nav-item active" onclick="navClick('首页',this)"><b>⌂</b>首页</div>
+  <div class="nav-item" onclick="navClick('分类',this)"><b>▦</b>分类</div>
+  <div class="nav-item publish" onclick="navClick('发布',this)"><b>＋</b>发布</div>
+  <div class="nav-item" onclick="navClick('推广',this)"><b>▥</b>推广</div>
+  <div class="nav-item" onclick="navClick('我的',this)"><b>♙</b>我的</div>
+</nav>
+
+<script>
+function searchResources() {
+  const keyword = document.getElementById('searchInput').value.trim().toLowerCase();
+  const items = document.querySelectorAll('.resource');
+  let count = 0;
+  items.forEach(item => {
+    const matched = item.innerText.toLowerCase().includes(keyword);
+    item.style.display = matched ? '' : 'none';
+    if(matched) count++;
+  });
+  document.getElementById('empty').style.display = count ? 'none' : 'block';
+}
+function filterCategory(category) {
+  const items = document.querySelectorAll('.resource');
+  let count = 0;
+  items.forEach(item => {
+    const matched = category === '全部' || item.dataset.category === category;
+    item.style.display = matched ? '' : 'none';
+    if(matched) count++;
+  });
+  document.getElementById('empty').style.display = count ? 'none' : 'block';
+  document.getElementById('searchInput').value = '';
+  document.querySelector('.section').scrollIntoView({behavior:'smooth'});
+}
+function resourceClick(name) {
+  alert('你选择了：' + name + '。真实资源详情与下载地址将在后续步骤接入。');
+}
+function adClick() {
+  alert('这是首页广告演示位。商家广告链接将在后台配置。');
+}
+function navClick(name,element) {
+  document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+  element.classList.add('active');
+  if(name !== '首页') alert(name + '页面将在后续步骤制作。');
+  else window.scrollTo({top:0,behavior:'smooth'});
+}
+</script>
+</body>
+</html>
