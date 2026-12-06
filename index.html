@@ -209,23 +209,23 @@ button {cursor:pointer;border:0}
 
 <main class="container">
 
-  <section class="categories">
-    <div class="category" onclick="filterCategory('软件工具')">
-      <div class="emoji">▣</div>软件工具
-    </div>
-    <div class="category" onclick="filterCategory('影视资源')">
-      <div class="emoji">▶</div>影视资源
-    </div>
-    <div class="category" onclick="filterCategory('学习教程')">
-      <div class="emoji">🎓</div>学习教程
-    </div>
-    <div class="category" onclick="filterCategory('设计素材')">
-      <div class="emoji">🎨</div>设计素材
-    </div>
-    <div class="category" onclick="filterCategory('全部')">
-      <div class="emoji">▦</div>更多分类
-    </div>
-  </section>
+ <section class="categories">
+  <div class="category" data-category="软件工具">
+    <div class="emoji">▣</div>软件工具
+  </div>
+  <div class="category" data-category="影视资源">
+    <div class="emoji">▶</div>影视资源
+  </div>
+  <div class="category" data-category="学习教程">
+    <div class="emoji">🎓</div>学习教程
+  </div>
+  <div class="category" data-category="设计素材">
+    <div class="emoji">🎨</div>设计素材
+  </div>
+  <div class="category" data-category="全部">
+    <div class="emoji">▦</div>更多分类
+  </div>
+</section>
 
   <!-- 广告位 A：首页顶部轮播广告 -->
   <section class="ad">
@@ -396,6 +396,11 @@ const searchButton = document.getElementById('searchButton');
 
 searchInput.addEventListener('input', searchResources);
 searchButton.addEventListener('click', searchResources);
+  document.querySelectorAll('.category').forEach(item => {
+  item.addEventListener('click', () => {
+    filterCategory(item.dataset.category);
+  });
+});
 function searchResources() {
   const keyword = document.getElementById('searchInput').value.trim().toLowerCase();
   const items = document.querySelectorAll('.resource');
