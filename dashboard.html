@@ -23,6 +23,7 @@ button:disabled{opacity:.5}
 .resource small{display:block;color:#888;margin-top:5px;overflow-wrap:anywhere}
 .actions{display:flex;gap:7px;flex-shrink:0}
 #message{color:#6045cf;margin-top:12px}
+.hint{font-size:13px;color:#888;margin-top:-7px;margin-bottom:12px}
 </style>
 </head>
 <body>
@@ -36,6 +37,7 @@ button:disabled{opacity:.5}
 <form id="resourceForm">
 <label>资源名称</label>
 <input id="title" required placeholder="请输入资源名称">
+
 <label>资源分类</label>
 <select id="category">
 <option>软件工具</option>
@@ -44,12 +46,20 @@ button:disabled{opacity:.5}
 <option>设计素材</option>
 <option>其他资源</option>
 </select>
+
 <label>资源介绍</label>
 <textarea id="description" placeholder="简单介绍这个资源"></textarea>
+
 <label>下载链接</label>
 <input id="resourceUrl" type="url" required placeholder="https://...">
-<label>封面图片链接（选填）</label>
+
+<label>封面图片（从电脑上传）</label>
+<input id="coverFile" type="file" accept="image/*">
+<div class="hint">支持常见图片格式，单张图片最大 5 MB。选择图片后会自动上传。</div>
+
+<label>或者填写封面图片链接（选填）</label>
 <input id="coverUrl" type="url" placeholder="https://...">
+
 <button id="addButton" type="submit">保存资源</button>
 <div id="message"></div>
 </form>
@@ -81,15 +91,45 @@ async function checkAdmin(){
   return true;
 }
 
+async function uploadCover(file){
+  if(!file)return '';
+  if(!file.type.startsWith('image/')){
+    throw new Error('请选择图片文件');
+  }
+  if(file.size>5*1024*1024){
+    throw new Error('图片不能超过 5 MB');
+  }
+
+  const extension=(file.name.split('.').pop()||'jpg')
+    .toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';
+
+  const path=Date.now()+'-'+crypto.randomUUID()+'.'+extension;
+
+  const {error}=await client.storage
+    .from('resource-covers')
+    .upload(path,file,{contentType:file.type});
+
+  if(error)throw error;
+
+  const {data}=client.storage
+    .from('resource-covers')
+    .getPublicUrl(path);
+
+  return data.publicUrl;
+}
+
 async function loadResources(){
   const list=document.getElementById('resourceList');
   list.textContent='正在加载…';
+
   const {data,error}=await client.from('resources')
     .select('*').order('created_at',{ascending:false});
+
   if(error){
     list.textContent='加载失败：'+error.message;
     return;
   }
+
   list.innerHTML='';
   if(!data.length){
     list.textContent='暂时没有资源';
@@ -186,27 +226,42 @@ async function editResource(item){
 
 document.getElementById('resourceForm').addEventListener('submit',async e=>{
   e.preventDefault();
+
   const button=document.getElementById('addButton');
   const message=document.getElementById('message');
+  const file=document.getElementById('coverFile').files[0];
+
   button.disabled=true;
-  message.textContent='正在保存…';
 
-  const {error}=await client.from('resources').insert({
-    title:document.getElementById('title').value.trim(),
-    category:document.getElementById('category').value,
-    description:document.getElementById('description').value.trim(),
-    resource_url:document.getElementById('resourceUrl').value.trim(),
-    cover_url:document.getElementById('coverUrl').value.trim()
-  });
+  try{
+    let coverUrl=document.getElementById('coverUrl').value.trim();
 
-  if(error){
-    message.textContent='保存失败：'+error.message;
-  }else{
+    if(file){
+      message.textContent='正在上传封面图片…';
+      coverUrl=await uploadCover(file);
+    }
+
+    message.textContent='正在保存资源…';
+
+    const {error}=await client.from('resources').insert({
+      title:document.getElementById('title').value.trim(),
+      category:document.getElementById('category').value,
+      description:document.getElementById('description').value.trim(),
+      resource_url:document.getElementById('resourceUrl').value.trim(),
+      cover_url:coverUrl
+    });
+
+    if(error)throw error;
+
     message.textContent='资源保存成功！';
     e.target.reset();
     await loadResources();
+
+  }catch(error){
+    message.textContent='操作失败：'+error.message;
+  }finally{
+    button.disabled=false;
   }
-  button.disabled=false;
 });
 
 (async()=>{
