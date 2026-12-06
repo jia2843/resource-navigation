@@ -1,0 +1,152 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>紫云资源 - 管理后台</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f1fb;font-family:Arial,"Microsoft YaHei",sans-serif;color:#282344}
+header{background:linear-gradient(120deg,#45208d,#3868df);color:white;padding:22px}
+header h2{margin:0}
+main{max-width:900px;margin:22px auto;padding:0 15px}
+.panel{background:white;padding:20px;border-radius:15px;margin-bottom:18px;box-shadow:0 4px 18px #2221}
+input,textarea,select{width:100%;padding:12px;margin:7px 0 13px;border:1px solid #ddd;border-radius:9px;font-size:15px}
+textarea{min-height:75px}
+button{border:0;border-radius:9px;padding:11px 16px;background:#6045cf;color:white;cursor:pointer}
+button:disabled{opacity:.5}
+.danger{background:#dc4560}
+.resource{padding:14px 0;border-bottom:1px solid #eee;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.resource small{display:block;color:#888;margin-top:5px;overflow-wrap:anywhere}
+#message{color:#6045cf;margin-top:12px}
+</style>
+</head>
+<body>
+<header>
+<h2>☁️ 紫云资源管理后台</h2>
+<p>资源管理中心</p>
+</header>
+<main>
+<section class="panel">
+<h3>➕ 添加新资源</h3>
+<form id="resourceForm">
+<label>资源名称</label>
+<input id="title" required placeholder="请输入资源名称">
+<label>资源分类</label>
+<select id="category">
+<option>软件工具</option>
+<option>影视资源</option>
+<option>学习教程</option>
+<option>设计素材</option>
+<option>其他资源</option>
+</select>
+<label>资源介绍</label>
+<textarea id="description" placeholder="简单介绍这个资源"></textarea>
+<label>下载链接</label>
+<input id="resourceUrl" type="url" required placeholder="https://...">
+<label>封面图片链接（选填）</label>
+<input id="coverUrl" type="url" placeholder="https://...">
+<button id="addButton" type="submit">保存资源</button>
+<div id="message"></div>
+</form>
+</section>
+
+<section class="panel">
+<h3>📚 已发布资源</h3>
+<div id="resourceList">正在加载资源…</div>
+</section>
+</main>
+<script>
+const SUPABASE_URL='https://gnicwurwprzvvmvcvqiw.supabase.co';
+const SUPABASE_KEY='sb_publishable_OChPASrHlTfjjLo8M69NcA_i1ah6hAj';
+const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+async function checkAdmin(){
+  const {data:{session}}=await client.auth.getSession();
+  if(!session){
+    location.href='admin.html';
+    return false;
+  }
+  const {data,error}=await client.rpc('is_admin');
+  if(error||data!==true){
+    await client.auth.signOut();
+    location.href='admin.html';
+    return false;
+  }
+  return true;
+}
+
+async function loadResources(){
+  const list=document.getElementById('resourceList');
+  list.textContent='正在加载…';
+  const {data,error}=await client.from('resources')
+    .select('*').order('created_at',{ascending:false});
+  if(error){
+    list.textContent='加载失败：'+error.message;
+    return;
+  }
+  list.innerHTML='';
+  if(!data.length){
+    list.textContent='暂时没有资源';
+    return;
+  }
+  data.forEach(item=>{
+    const row=document.createElement('div');
+    row.className='resource';
+    const info=document.createElement('div');
+    const name=document.createElement('strong');
+    name.textContent=item.title||'未命名资源';
+    const detail=document.createElement('small');
+    detail.textContent=(item.category||'未分类')+' · '+(item.description||'暂无介绍');
+    info.append(name,detail);
+    const del=document.createElement('button');
+    del.className='danger';
+    del.textContent='删除';
+    del.addEventListener('click',async()=>{
+      if(!confirm('确定删除资源「'+(item.title||'未命名资源')+'」吗？'))return;
+      const {error}=await client.from('resources').delete().eq('id',item.id);
+      if(error){
+        alert('删除失败：'+error.message);
+      }else{
+        alert('删除成功');
+        loadResources();
+      }
+    });
+    row.append(info,del);
+    list.append(row);
+  });
+}
+
+document.getElementById('resourceForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const button=document.getElementById('addButton');
+  const message=document.getElementById('message');
+  button.disabled=true;
+  message.textContent='正在保存…';
+
+  const {error}=await client.from('resources').insert({
+    title:document.getElementById('title').value.trim(),
+    category:document.getElementById('category').value,
+    description:document.getElementById('description').value.trim(),
+    resource_url:document.getElementById('resourceUrl').value.trim(),
+    cover_url:document.getElementById('coverUrl').value.trim()
+  });
+
+  if(error){
+    message.textContent='保存失败：'+error.message;
+  }else{
+    message.textContent='资源保存成功！';
+    e.target.reset();
+    await loadResources();
+  }
+  button.disabled=false;
+});
+
+(async()=>{
+  if(await checkAdmin())await loadResources();
+})();
+</script>
+</body>
+</html>
