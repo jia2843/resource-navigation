@@ -249,41 +249,13 @@ button {cursor:pointer;border:0}
       <h2>🔥 热门推荐</h2>
       <span>精选资源</span>
     </div>
-    <div class="resources" id="resourceList">
+ 
+<div class="resources" id="resourceList">
+  <div style="grid-column:1/-1;text-align:center;padding:25px;color:#8589a4">
+    正在加载资源，请稍候…
+  </div>
+</div>
 
-      <article class="resource" data-category="软件工具">
-        <div class="cover">🖥️</div>
-        <h3>Windows 办公工具合集</h3>
-        <div class="tags">办公工具 · 实用软件</div>
-        <div class="stats">⬇ 12.5万　⭐ 4.9</div>
-        <button class="download" onclick="resourceClick('Windows 办公工具合集')">查看资源</button>
-      </article>
-
-      <article class="resource" data-category="设计素材">
-        <div class="cover">🎨</div>
-        <h3>AI 设计素材合集</h3>
-        <div class="tags">设计素材 · 高清图片</div>
-        <div class="stats">⬇ 8.7万　⭐ 4.8</div>
-        <button class="download" onclick="resourceClick('AI 设计素材合集')">查看资源</button>
-      </article>
-
-      <article class="resource" data-category="学习教程">
-        <div class="cover">📚</div>
-        <h3>视频剪辑学习教程</h3>
-        <div class="tags">视频教程 · 入门学习</div>
-        <div class="stats">⬇ 6.7万　⭐ 4.7</div>
-        <button class="download" onclick="resourceClick('视频剪辑学习教程')">查看资源</button>
-      </article>
-
-      <article class="resource" data-category="影视资源">
-        <div class="cover">🎬</div>
-        <h3>影视制作素材精选</h3>
-        <div class="tags">影视资源 · 素材分享</div>
-        <div class="stats">⬇ 5.2万　⭐ 4.8</div>
-        <button class="download" onclick="resourceClick('影视制作素材精选')">查看资源</button>
-      </article>
-
-    </div>
     <div class="empty" id="empty">没有找到相关资源</div>
   </section>
 
@@ -339,6 +311,87 @@ const supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_KEY
 );
+async function loadResources() {
+  const list = document.getElementById('resourceList');
+  const empty = document.getElementById('empty');
+
+  list.innerHTML = `
+    <div style="grid-column:1/-1;text-align:center;padding:25px;color:#8589a4">
+      正在加载资源…
+    </div>
+  `;
+
+  const { data, error } = await supabaseClient
+    .from('resources')
+    .select('*')
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    list.innerHTML = '';
+    empty.style.display = 'block';
+    empty.textContent = '资源加载失败，请稍后重试';
+    console.error('资源加载失败：', error);
+    return;
+  }
+
+  list.innerHTML = '';
+
+  if (!data || data.length === 0) {
+    empty.style.display = 'block';
+    empty.textContent = '暂时没有资源';
+    return;
+  }
+
+  empty.style.display = 'none';
+
+  data.forEach(item => {
+    const card = document.createElement('article');
+    card.className = 'resource';
+    card.dataset.category = item.category || '';
+
+    const cover = document.createElement('div');
+    cover.className = 'cover';
+
+    if (item.cover_url) {
+      const img = document.createElement('img');
+      img.src = item.cover_url;
+      img.alt = item.title || '资源封面';
+      img.style.cssText = 'width:100%;height:100%;object-fit:cover;border-radius:12px';
+      cover.appendChild(img);
+    } else {
+      cover.textContent = '📦';
+    }
+
+    const title = document.createElement('h3');
+    title.textContent = item.title || '未命名资源';
+
+    const tags = document.createElement('div');
+    tags.className = 'tags';
+    tags.textContent = item.category || '未分类';
+
+    const description = document.createElement('div');
+    description.className = 'stats';
+    description.textContent = item.description || '暂无描述';
+
+    const button = document.createElement('button');
+    button.className = 'download';
+    button.textContent = '查看资源';
+
+    button.addEventListener('click', () => {
+      if (item.resource_url) {
+        window.open(item.resource_url, '_blank', 'noopener');
+      } else {
+        alert('该资源暂时没有链接');
+      }
+    });
+
+    card.append(cover, title, tags, description, button);
+    list.appendChild(card);
+  });
+}
+
+loadResources();
+
 function searchResources() {
   const keyword = document.getElementById('searchInput').value.trim().toLowerCase();
   const items = document.querySelectorAll('.resource');
