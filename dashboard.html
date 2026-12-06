@@ -18,8 +18,10 @@ textarea{min-height:75px}
 button{border:0;border-radius:9px;padding:11px 16px;background:#6045cf;color:white;cursor:pointer}
 button:disabled{opacity:.5}
 .danger{background:#dc4560}
+.edit{background:#258b70}
 .resource{padding:14px 0;border-bottom:1px solid #eee;display:flex;justify-content:space-between;align-items:center;gap:12px}
 .resource small{display:block;color:#888;margin-top:5px;overflow-wrap:anywhere}
+.actions{display:flex;gap:7px;flex-shrink:0}
 #message{color:#6045cf;margin-top:12px}
 </style>
 </head>
@@ -58,6 +60,7 @@ button:disabled{opacity:.5}
 <div id="resourceList">正在加载资源…</div>
 </section>
 </main>
+
 <script>
 const SUPABASE_URL='https://gnicwurwprzvvmvcvqiw.supabase.co';
 const SUPABASE_KEY='sb_publishable_OChPASrHlTfjjLo8M69NcA_i1ah6hAj';
@@ -92,15 +95,27 @@ async function loadResources(){
     list.textContent='暂时没有资源';
     return;
   }
+
   data.forEach(item=>{
     const row=document.createElement('div');
     row.className='resource';
+
     const info=document.createElement('div');
     const name=document.createElement('strong');
     name.textContent=item.title||'未命名资源';
+
     const detail=document.createElement('small');
     detail.textContent=(item.category||'未分类')+' · '+(item.description||'暂无介绍');
     info.append(name,detail);
+
+    const actions=document.createElement('div');
+    actions.className='actions';
+
+    const edit=document.createElement('button');
+    edit.className='edit';
+    edit.textContent='编辑';
+    edit.addEventListener('click',()=>editResource(item));
+
     const del=document.createElement('button');
     del.className='danger';
     del.textContent='删除';
@@ -114,9 +129,59 @@ async function loadResources(){
         loadResources();
       }
     });
-    row.append(info,del);
+
+    actions.append(edit,del);
+    row.append(info,actions);
     list.append(row);
   });
+}
+
+async function editResource(item){
+  const title=prompt('修改资源名称：',item.title||'');
+  if(title===null)return;
+  if(!title.trim()){
+    alert('资源名称不能为空');
+    return;
+  }
+
+  const categories=['软件工具','影视资源','学习教程','设计素材','其他资源'];
+  const categoryText=prompt(
+    '修改分类，请输入以下其中一项：\n'+categories.join('、'),
+    item.category||'软件工具'
+  );
+  if(categoryText===null)return;
+  if(!categories.includes(categoryText.trim())){
+    alert('分类名称不正确');
+    return;
+  }
+
+  const description=prompt('修改资源介绍：',item.description||'');
+  if(description===null)return;
+
+  const resourceUrl=prompt('修改下载链接：',item.resource_url||'');
+  if(resourceUrl===null)return;
+  if(!resourceUrl.trim()){
+    alert('下载链接不能为空');
+    return;
+  }
+
+  const coverUrl=prompt('修改封面图片链接（没有封面可留空）：',item.cover_url||'');
+  if(coverUrl===null)return;
+
+  const {error}=await client.from('resources').update({
+    title:title.trim(),
+    category:categoryText.trim(),
+    description:description.trim(),
+    resource_url:resourceUrl.trim(),
+    cover_url:coverUrl.trim()
+  }).eq('id',item.id);
+
+  if(error){
+    alert('修改失败：'+error.message);
+  }else{
+    alert('资源修改成功！');
+    loadResources();
+  }
 }
 
 document.getElementById('resourceForm').addEventListener('submit',async e=>{
