@@ -1,0 +1,71 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>紫云资源 - 管理员登录</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(135deg,#24105c,#345bdc);font-family:Arial,"Microsoft YaHei",sans-serif}
+.panel{width:100%;max-width:390px;background:white;padding:30px;border-radius:20px;box-shadow:0 15px 45px #1114}
+h1{text-align:center;color:#30206e;margin:0 0 8px}
+.sub{text-align:center;color:#888;margin-bottom:28px}
+input{width:100%;padding:14px;margin:9px 0;border:1px solid #ddd;border-radius:10px;font-size:16px}
+button{width:100%;padding:14px;margin-top:14px;border:0;border-radius:10px;background:linear-gradient(90deg,#6845db,#3976ed);color:white;font-size:16px;cursor:pointer}
+#message{text-align:center;margin-top:18px;color:#5141a5;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="panel">
+<h1>紫云资源</h1>
+<div class="sub">管理员后台登录</div>
+<input id="email" type="email" placeholder="管理员邮箱">
+<input id="password" type="password" placeholder="登录密码">
+<button id="loginBtn">登录管理后台</button>
+<div id="message">请使用管理员账号登录</div>
+</div>
+
+<script>
+const SUPABASE_URL = 'https://gnicwurwprzvvmvcvqiw.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_OChPASrHlTfjjLo8M69NcA_i1ah6hAj';
+const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+document.getElementById('loginBtn').addEventListener('click', async () => {
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
+  const message = document.getElementById('message');
+  const button = document.getElementById('loginBtn');
+
+  if (!email || !password) {
+    message.textContent = '请输入邮箱和密码';
+    return;
+  }
+
+  button.disabled = true;
+  message.textContent = '正在登录，请稍候…';
+
+  const { error } = await client.auth.signInWithPassword({ email, password });
+
+  if (error) {
+    message.textContent = '登录失败：' + error.message;
+    button.disabled = false;
+    return;
+  }
+
+  const { data, error: checkError } = await client.rpc('is_admin');
+
+  if (checkError || data !== true) {
+    await client.auth.signOut();
+    message.textContent = '此账号没有管理员权限';
+    button.disabled = false;
+    return;
+  }
+
+  message.textContent = '管理员身份验证成功！登录页面已准备就绪。';
+  button.textContent = '验证成功';
+});
+</script>
+</body>
+</html>
