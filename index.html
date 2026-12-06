@@ -202,8 +202,8 @@ button {cursor:pointer;border:0}
     <div class="top-icons">🔔　👤</div>
   </div>
   <div class="search">
-    <input id="searchInput" placeholder="搜索软件、影视、教程、模板..." oninput="searchResources()">
-    <button onclick="searchResources()">搜索</button>
+    <input id="searchInput" placeholder="搜索软件、影视、教程、模板...">
+<button id="searchButton">搜索</button>
   </div>
 </header>
 
@@ -391,7 +391,11 @@ async function loadResources() {
 }
 
 loadResources();
+const searchInput = document.getElementById('searchInput');
+const searchButton = document.getElementById('searchButton');
 
+searchInput.addEventListener('input', searchResources);
+searchButton.addEventListener('click', searchResources);
 function searchResources() {
   const keyword = document.getElementById('searchInput').value.trim().toLowerCase();
   const items = document.querySelectorAll('.resource');
