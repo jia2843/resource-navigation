@@ -373,17 +373,28 @@ async function loadResources() {
     description.className = 'stats';
     description.textContent = item.description || '暂无描述';
 
+  
     const button = document.createElement('button');
     button.className = 'download';
     button.textContent = '查看资源';
 
-    button.addEventListener('click', () => {
+    button.addEventListener('click', async () => {
       if (item.resource_url) {
+        const { error } = await supabaseClient.rpc(
+          'increment_download_count',
+          { p_resource_id: item.id }
+        );
+
+        if (error) {
+          console.error('次数统计失败：', error);
+        }
+
         window.open(item.resource_url, '_blank', 'noopener');
       } else {
         alert('该资源暂时没有链接');
       }
     });
+
 
     // 收藏按钮
     const favoriteButton = document.createElement('button');
