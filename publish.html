@@ -116,33 +116,42 @@
     SUPABASE_URL,
     SUPABASE_KEY
   );
-document.getElementById('coverFile')
-  .addEventListener('change', function() {
-    const file = this.files[0];
-    const preview = document.getElementById('coverPreview');
+const coverInput = document.getElementById('coverFile');
+const coverPreview = document.getElementById('coverPreview');
 
-    if (!file) {
-      preview.style.display = 'none';
-      return;
-    }
+coverInput.addEventListener('change', function() {
+  const file = this.files[0];
 
-    if (!file.type.startsWith('image/')) {
-      alert('请选择图片文件。');
-      this.value = '';
-      preview.style.display = 'none';
-      return;
-    }
+  coverPreview.removeAttribute('src');
+  coverPreview.style.display = 'none';
 
-    if (file.size > 5 * 1024 * 1024) {
-      alert('封面图片不能超过5MB。');
-      this.value = '';
-      preview.style.display = 'none';
-      return;
-    }
+  if (!file) return;
 
-    preview.src = URL.createObjectURL(file);
-    preview.style.display = 'block';
-  });
+  if (!file.type.startsWith('image/')) {
+    alert('请选择图片文件。');
+    this.value = '';
+    return;
+  }
+
+  if (file.size > 5 * 1024 * 1024) {
+    alert('封面图片不能超过5MB。');
+    this.value = '';
+    return;
+  }
+
+  const imageUrl = URL.createObjectURL(file);
+
+  coverPreview.onload = function() {
+    coverPreview.style.display = 'block';
+  };
+
+  coverPreview.onerror = function() {
+    alert('图片读取失败，请换一张图片。');
+    coverInput.value = '';
+  };
+
+  coverPreview.src = imageUrl;
+});
   async function checkLogin() {
     const { data, error } = await supabaseClient.auth.getUser();
 
