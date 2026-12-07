@@ -88,6 +88,15 @@
 
     <p id="message"></p>
     <a class="home" href="index.html">返回首页</a>
+    <div class="info" style="margin:20px 0;">
+  <h3>修改密码</h3>
+  <input id="newPassword" type="password"
+    placeholder="请输入新密码（至少6位）"
+    minlength="6"
+    style="padding:8px;width:80%;margin:8px 0;">
+  <br>
+  <button id="changePassword">保存新密码</button>
+</div>
     <button id="logout">退出登录</button>
   </main>
 
@@ -199,6 +208,27 @@ document.getElementById('saveNickname').addEventListener('click', async () => {
   }
 
   document.getElementById('message').textContent = '昵称保存成功！';
+});
+    document.getElementById('changePassword').addEventListener('click', async () => {
+  const newPassword = document.getElementById('newPassword').value.trim();
+  const message = document.getElementById('message');
+
+  if (newPassword.length < 6) {
+    message.textContent = '新密码至少需要6位。';
+    return;
+  }
+
+  const { error } = await supabaseClient.auth.updateUser({
+    password: newPassword
+  });
+
+  if (error) {
+    message.textContent = '密码修改失败：' + error.message;
+    return;
+  }
+
+  message.textContent = '密码修改成功！请使用新密码登录。';
+  document.getElementById('newPassword').value = '';
 });
     document.getElementById('logout').addEventListener('click', async () => {
       const { error } = await supabaseClient.auth.signOut();
