@@ -96,18 +96,18 @@
   </label>
 
   <input
-  id="coverFile"
-  type="file"
-  accept="image/*"
-  style="display:block;width:100%;margin-bottom:10px;"
-  onchange="
-    const preview = document.getElementById('coverPreview');
-    if (this.files.length > 0) {
-      preview.src = URL.createObjectURL(this.files[0]);
-      preview.style.display = 'block';
-    }
-  "
->
+    id="coverFile"
+    type="file"
+    accept="image/*"
+    style="display:block;width:100%;margin-bottom:10px;"
+    onchange="
+      const preview = document.getElementById('coverPreview');
+      if (this.files.length > 0) {
+        preview.src = URL.createObjectURL(this.files[0]);
+        preview.style.display = 'block';
+      }
+    "
+  >
 
   <img
     id="coverPreview"
@@ -136,42 +136,7 @@
     SUPABASE_URL,
     SUPABASE_KEY
   );
-const coverInput = document.getElementById('coverFile');
-const coverPreview = document.getElementById('coverPreview');
 
-coverInput.addEventListener('change', function() {
-  const file = this.files[0];
-
-  coverPreview.removeAttribute('src');
-  coverPreview.style.display = 'none';
-
-  if (!file) return;
-
-  if (!file.type.startsWith('image/')) {
-    alert('请选择图片文件。');
-    this.value = '';
-    return;
-  }
-
-  if (file.size > 5 * 1024 * 1024) {
-    alert('封面图片不能超过5MB。');
-    this.value = '';
-    return;
-  }
-
-  const imageUrl = URL.createObjectURL(file);
-
-  coverPreview.onload = function() {
-    coverPreview.style.display = 'block';
-  };
-
-  coverPreview.onerror = function() {
-    alert('图片读取失败，请换一张图片。');
-    coverInput.value = '';
-  };
-
-  coverPreview.src = imageUrl;
-});
   async function checkLogin() {
     const { data, error } = await supabaseClient.auth.getUser();
 
