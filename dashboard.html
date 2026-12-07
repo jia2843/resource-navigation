@@ -208,7 +208,9 @@ async function editResource(item){
 const coverFile=document.createElement('input');
 coverFile.type='file';
 coverFile.accept='image/*';
-coverFile.style.display='none';
+coverFile.style.position='fixed';
+coverFile.style.opacity='0.01';
+coverFile.style.width='1px';
 document.body.appendChild(coverFile);
 
 const choose=confirm('是否从电脑选择新的封面图片？\n点击“确定”选择图片；点击“取消”保留原封面。');
