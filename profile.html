@@ -61,6 +61,16 @@
   <main>
     <h2>我的个人资料</h2>
     <p>欢迎来到紫云资源会员中心。</p>
+    <div style="text-align:center;margin:20px 0;">
+  <img id="avatar"
+    src="https://placehold.co/120x120?text=Avatar"
+    alt="会员头像"
+    style="width:120px;height:120px;border-radius:50%;object-fit:cover;border:3px solid #ddd;">
+  <div style="margin-top:12px;">
+    <input id="avatarFile" type="file" accept="image/*">
+  </div>
+  <button id="uploadAvatar">上传头像</button>
+</div>
 <div class="info">
   <div>
     <strong>我的昵称：</strong>
@@ -99,6 +109,8 @@
       }
 
       const user = data.user;
+      document.getElementById('avatar').src =
+  user.user_metadata?.avatar_url || 'https://placehold.co/120x120?text=Avatar';
       document.getElementById('nickname').value =
   user.user_metadata?.nickname || '';
       document.getElementById('email').textContent = user.email || '未提供';
