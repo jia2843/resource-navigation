@@ -315,11 +315,7 @@ async function loadResources() {
   const list = document.getElementById('resourceList');
   const empty = document.getElementById('empty');
 
-  list.innerHTML = `
-    <div style="grid-column:1/-1;text-align:center;padding:25px;color:#8589a4">
-      正在加载资源…
-    </div>
-  `;
+  list.innerHTML = '<div style="text-align:center;padding:25px">正在加载资源…</div>';
 
   const { data, error } = await supabaseClient
     .from('resources')
@@ -330,8 +326,22 @@ async function loadResources() {
     list.innerHTML = '';
     empty.style.display = 'block';
     empty.textContent = '资源加载失败，请稍后重试';
-    console.error('资源加载失败：', error);
+    console.error(error);
     return;
+  }
+
+  const { data: userData } = await supabaseClient.auth.getUser();
+  const user = userData.user;
+  let favoriteIds = new Set();
+
+  if (user) {
+    const { data: favorites, error: favoriteError } = await supabaseClient
+      .from('favorites')
+      .select('resource_id');
+
+    if (!favoriteError && favorites) {
+      favoriteIds = new Set(favorites.map(f => String(f.resource_id)));
+    }
   }
 
   list.innerHTML = '';
@@ -373,6 +383,59 @@ async function loadResources() {
     description.className = 'stats';
     description.textContent = item.description || '暂无描述';
 
+    const favoriteButton = document.createElement('button');
+    favoriteButton.className = 'download';
+
+    const isFavorite = () => favoriteIds.has(String(item.id));
+
+    const updateFavoriteText = () => {
+      favoriteButton.textContent = isFavorite() ? '已收藏 ❤️' : '☆ 收藏';
+    };
+
+    updateFavoriteText();
+
+    favoriteButton.addEventListener('click', async () => {
+      const { data: loginData } = await supabaseClient.auth.getUser();
+
+      if (!loginData.user) {
+        alert('请先登录后再收藏资源。');
+        window.location.href = 'login.html';
+        return;
+      }
+
+      favoriteButton.disabled = true;
+
+      if (isFavorite()) {
+        const { error } = await supabaseClient
+          .from('favorites')
+          .delete()
+          .eq('resource_id', item.id);
+
+        if (error) {
+          alert('取消收藏失败：' + error.message);
+        } else {
+          favoriteIds.delete(String(item.id));
+          updateFavoriteText();
+        }
+      } else {
+        const { error } = await supabaseClient
+          .from('favorites')
+          .insert({
+            user_id: loginData.user.id,
+            resource_id: item.id
+          });
+
+        if (error) {
+          alert('收藏失败：' + error.message);
+        } else {
+          favoriteIds.add(String(item.id));
+          updateFavoriteText();
+        }
+      }
+
+      favoriteButton.disabled = false;
+    });
+
     const button = document.createElement('button');
     button.className = 'download';
     button.textContent = '查看资源';
@@ -385,11 +448,10 @@ async function loadResources() {
       }
     });
 
-    card.append(cover, title, tags, description, button);
+    card.append(cover, title, tags, description, favoriteButton, button);
     list.appendChild(card);
   });
 }
-
 loadResources();
 const searchInput = document.getElementById('searchInput');
 const searchButton = document.getElementById('searchButton');
