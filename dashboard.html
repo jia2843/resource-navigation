@@ -205,34 +205,46 @@ async function editResource(item){
     return;
   }
 
-  const coverFile=document.createElement('input');
-  coverFile.type='file';
-  coverFile.accept='image/*';
+const coverFile=document.createElement('input');
+coverFile.type='file';
+coverFile.accept='image/*';
+coverFile.style.display='none';
+document.body.appendChild(coverFile);
 
-  const choose=confirm('是否从电脑选择新的封面图片？\n点击“确定”选择图片；点击“取消”保留原封面。');
+const choose=confirm('是否从电脑选择新的封面图片？\n点击“确定”选择图片；点击“取消”保留原封面。');
 
-  let coverUrl=item.cover_url||'';
+let coverUrl=item.cover_url||'';
 
-  if(choose){
-    coverFile.click();
+if(choose){
+  const filePromise=new Promise(resolve=>{
+    coverFile.onchange=()=>{
+      resolve(coverFile.files[0]||null);
+      coverFile.remove();
+    };
+  });
 
-    const file=await new Promise(resolve=>{
-      coverFile.onchange=()=>resolve(coverFile.files[0]||null);
-    });
+  coverFile.click();
 
-    if(!file)return;
+  const file=await filePromise;
 
-    try{
-      coverUrl=await uploadCover(file);
-    }catch(error){
-      alert('图片上传失败：'+error.message);
-      return;
-    }
-  }else{
-    const newUrl=prompt('也可以填写新的封面图片链接，留空则清除封面：',coverUrl);
-    if(newUrl===null)return;
-    coverUrl=newUrl.trim();
-  }
+  if(!file)return;
+
+try{
+  coverUrl=await uploadCover(file);
+}catch(error){
+  alert('图片上传失败：'+error.message);
+  return;
+}
+}else{
+  coverFile.remove();
+
+  const newUrl=prompt(
+    '也可以填写新的封面图片链接，留空则清除封面：',
+    coverUrl
+  );
+  if(newUrl===null)return;
+  coverUrl=newUrl.trim();
+}
 
   const {error}=await client.from('resources').update({
     title:title.trim(),
