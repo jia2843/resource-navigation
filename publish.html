@@ -90,11 +90,24 @@
     <label>资源介绍</label>
     <textarea id="description"
       placeholder="请简单介绍一下资源内容"></textarea>
-<label>资源封面（可选）</label>
-<input id="coverFile" type="file" accept="image/*">
+<div style="margin:15px 0;">
+  <label for="coverFile" style="display:block;margin-bottom:10px;">
+    资源封面（可选）
+  </label>
 
-<img id="coverPreview"
-  style="display:none;width:100%;max-height:220px;object-fit:contain;margin-top:10px;border-radius:10px;">
+  <input
+    id="coverFile"
+    type="file"
+    accept="image/*"
+    style="display:block;width:100%;margin-bottom:10px;"
+  >
+
+  <img
+    id="coverPreview"
+    alt="资源封面预览"
+    style="display:none;width:100%;max-height:220px;object-fit:contain;margin-top:10px;border-radius:10px;"
+  >
+</div>
     <label>网盘分享链接</label>
     <input id="resourceUrl" type="url"
       placeholder="请粘贴网盘分享链接" required>
