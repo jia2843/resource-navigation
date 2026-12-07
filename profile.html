@@ -121,6 +121,64 @@
           ? new Date(user.created_at).toLocaleDateString('zh-CN')
           : '暂无资料';
     }
+   document.getElementById('uploadAvatar').addEventListener('click', async () => {
+  const file = document.getElementById('avatarFile').files[0];
+  const message = document.getElementById('message');
+
+  if (!file) {
+    message.textContent = '请先选择一张头像图片。';
+    return;
+  }
+
+  if (!file.type.startsWith('image/')) {
+    message.textContent = '请选择图片文件。';
+    return;
+  }
+
+  if (file.size > 5 * 1024 * 1024) {
+    message.textContent = '图片不能超过5MB。';
+    return;
+  }
+
+  const { data: userData, error: userError } =
+    await supabaseClient.auth.getUser();
+
+  if (userError || !userData.user) {
+    message.textContent = '登录状态已失效，请重新登录。';
+    return;
+  }
+
+  const user = userData.user;
+  const extension = file.name.split('.').pop().toLowerCase();
+  const filePath = `${user.id}/${Date.now()}.${extension}`;
+
+  const { error: uploadError } = await supabaseClient.storage
+    .from('member-avatars')
+    .upload(filePath, file);
+
+  if (uploadError) {
+    message.textContent = '头像上传失败：' + uploadError.message;
+    return;
+  }
+
+  const { data: urlData } = supabaseClient.storage
+    .from('member-avatars')
+    .getPublicUrl(filePath);
+
+  const avatarUrl = urlData.publicUrl;
+
+  const { error: saveError } = await supabaseClient.auth.updateUser({
+    data: { avatar_url: avatarUrl }
+  });
+
+  if (saveError) {
+    message.textContent = '头像已上传，但保存资料失败：' + saveError.message;
+    return;
+  }
+
+  document.getElementById('avatar').src = avatarUrl;
+  message.textContent = '头像上传成功！';
+}); 
 document.getElementById('saveNickname').addEventListener('click', async () => {
   const nickname = document.getElementById('nickname').value.trim();
 
