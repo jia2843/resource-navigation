@@ -90,7 +90,11 @@
     <label>资源介绍</label>
     <textarea id="description"
       placeholder="请简单介绍一下资源内容"></textarea>
+<label>资源封面（可选）</label>
+<input id="coverFile" type="file" accept="image/*">
 
+<img id="coverPreview"
+  style="display:none;width:100%;max-height:220px;object-fit:contain;margin-top:10px;border-radius:10px;">
     <label>网盘分享链接</label>
     <input id="resourceUrl" type="url"
       placeholder="请粘贴网盘分享链接" required>
@@ -112,7 +116,33 @@
     SUPABASE_URL,
     SUPABASE_KEY
   );
+document.getElementById('coverFile')
+  .addEventListener('change', function() {
+    const file = this.files[0];
+    const preview = document.getElementById('coverPreview');
 
+    if (!file) {
+      preview.style.display = 'none';
+      return;
+    }
+
+    if (!file.type.startsWith('image/')) {
+      alert('请选择图片文件。');
+      this.value = '';
+      preview.style.display = 'none';
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      alert('封面图片不能超过5MB。');
+      this.value = '';
+      preview.style.display = 'none';
+      return;
+    }
+
+    preview.src = URL.createObjectURL(file);
+    preview.style.display = 'block';
+  });
   async function checkLogin() {
     const { data, error } = await supabaseClient.auth.getUser();
 
@@ -169,6 +199,47 @@
         return;
       }
 
+    
+      const coverFile = document.getElementById('coverFile').files[0];
+      let coverUrl = null;
+
+      if (coverFile) {
+        if (!coverFile.type.startsWith('image/')) {
+          message.textContent = '请选择图片文件。';
+          button.disabled = false;
+          button.textContent = '提交发布';
+          return;
+        }
+
+        if (coverFile.size > 5 * 1024 * 1024) {
+          message.textContent = '封面图片不能超过5MB。';
+          button.disabled = false;
+          button.textContent = '提交发布';
+          return;
+        }
+
+        const extension = coverFile.name.split('.').pop().toLowerCase();
+        const filePath = `${userData.user.id}/${Date.now()}.${extension}`;
+
+        const { error: uploadError } = await supabaseClient.storage
+          .from('resource-covers')
+          .upload(filePath, coverFile);
+
+        if (uploadError) {
+          message.textContent = '封面上传失败：' + uploadError.message;
+          console.error(uploadError);
+          button.disabled = false;
+          button.textContent = '提交发布';
+          return;
+        }
+
+        const { data: urlData } = supabaseClient.storage
+          .from('resource-covers')
+          .getPublicUrl(filePath);
+
+        coverUrl = urlData.publicUrl;
+      }
+
       const { error } = await supabaseClient
         .from('resources')
         .insert({
@@ -176,22 +247,10 @@
           category: category,
           description: description,
           resource_url: resourceUrl,
-          user_id: userData.user.id
+          user_id: userData.user.id,
+          cover_url: coverUrl
         });
 
-      if (error) {
-        message.textContent = '发布失败：' + error.message;
-        console.error(error);
-        button.disabled = false;
-        button.textContent = '提交发布';
-        return;
-      }
-
-      message.textContent = '发布成功！资源已提交到紫云资源。';
-      document.getElementById('publishForm').reset();
-      button.disabled = false;
-      button.textContent = '提交发布';
-    });
 
   checkLogin();
 </script>
