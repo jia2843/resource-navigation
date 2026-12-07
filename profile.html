@@ -158,6 +158,7 @@ async function loadFavorites() {
 
     const title = document.createElement('h4');
     title.textContent = resource.title || '未命名资源';
+    
 const cover = document.createElement('img');
 
 cover.alt = '资源封面';
@@ -250,7 +251,18 @@ async function loadMyResources() {
 
     const title = document.createElement('h4');
     title.textContent = resource.title || '未命名资源';
+    const cover = document.createElement('img');
 
+    cover.alt = '资源封面';
+    cover.style.cssText =
+      'display:block;width:100%;max-height:200px;object-fit:contain;margin:10px 0;border-radius:8px;';
+
+    if (resource.cover_url) {
+      cover.src = resource.cover_url;
+    } else {
+      cover.alt = '暂无封面';
+      cover.style.display = 'none';
+    }
     const category = document.createElement('p');
     category.textContent = '分类：' + (resource.category || '未分类');
 
