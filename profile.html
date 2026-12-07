@@ -268,7 +268,72 @@ async function loadMyResources() {
 
     const description = document.createElement('p');
     description.textContent = resource.description || '暂无描述';
+    const changeCoverButton = document.createElement('button');
+    changeCoverButton.textContent = '更换封面';
+    changeCoverButton.style.cssText =
+      'margin:10px 10px 10px 0;background:#6654d9;color:white;border:0;padding:8px 12px;border-radius:6px;';
 
+    changeCoverButton.addEventListener('click', async () => {
+      const fileInput = document.createElement('input');
+      fileInput.type = 'file';
+      fileInput.accept = 'image/*';
+
+      fileInput.onchange = async () => {
+        const file = fileInput.files[0];
+        if (!file) return;
+
+        if (!file.type.startsWith('image/')) {
+          alert('请选择图片文件。');
+          return;
+        }
+
+        if (file.size > 5 * 1024 * 1024) {
+          alert('图片不能超过5MB。');
+          return;
+        }
+
+        changeCoverButton.disabled = true;
+        changeCoverButton.textContent = '正在上传...';
+
+        try {
+          const extension = file.name.split('.').pop().toLowerCase();
+          const filePath = `${userData.user.id}/${Date.now()}.${extension}`;
+
+          const { error: uploadError } = await supabaseClient.storage
+            .from('resource-covers')
+            .upload(filePath, file);
+
+          if (uploadError) throw uploadError;
+
+          const { data: urlData } = supabaseClient.storage
+            .from('resource-covers')
+            .getPublicUrl(filePath);
+
+          const newCoverUrl = urlData.publicUrl;
+
+          const { error: updateError } = await supabaseClient
+            .from('resources')
+            .update({ cover_url: newCoverUrl })
+            .eq('id', resource.id)
+            .eq('user_id', userData.user.id);
+
+          if (updateError) throw updateError;
+
+          cover.src = newCoverUrl;
+          cover.style.display = 'block';
+
+          alert('封面更换成功！首页也已同步更新。');
+        } catch (error) {
+          alert('封面更换失败：' + error.message);
+          console.error(error);
+        } finally {
+          changeCoverButton.disabled = false;
+          changeCoverButton.textContent = '更换封面';
+        }
+      };
+
+      fileInput.click();
+    });
     const viewButton = document.createElement('button');
     viewButton.textContent = '查看资源';
     viewButton.addEventListener('click', () => {
@@ -363,7 +428,7 @@ async function loadMyResources() {
       }
     });
 
-   item.append(cover, title, category, description, viewButton, editButton, deleteButton);
+   item.append(cover, title, category, description, changeCoverButton, viewButton, editButton, deleteButton);
     list.appendChild(item);
   });
 }
