@@ -430,11 +430,22 @@ function resourceClick(name) {
 function adClick() {
   alert('这是首页广告演示位。商家广告链接将在后台配置。');
 }
-function navClick(name,element) {
+async function navClick(name,element) {
   document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
   element.classList.add('active');
-  if(name !== '首页') alert(name + '页面将在后续步骤制作。');
-  else window.scrollTo({top:0,behavior:'smooth'});
+
+  if (name === '我的') {
+    const { data } = await supabaseClient.auth.getUser();
+    if (data.user) {
+      window.location.href = 'profile.html';
+    } else {
+      window.location.href = 'login.html';
+    }
+  } else if (name !== '首页') {
+    alert(name + '页面将在后续步骤制作。');
+  } else {
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
 }
 </script>
 </body>
