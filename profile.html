@@ -89,6 +89,10 @@
     <p id="message"></p>
     <a class="home" href="index.html">返回首页</a>
     <div class="info" style="margin:20px 0;">
+  <h3>我的收藏</h3>
+  <div id="favoriteList">正在读取收藏...</div>
+</div>
+    <div class="info" style="margin:20px 0;">
   <h3>修改密码</h3>
   <input id="newPassword" type="password"
     placeholder="请输入新密码（至少6位）"
@@ -108,6 +112,91 @@
       SUPABASE_URL,
       SUPABASE_KEY
     );
+
+async function loadFavorites() {
+  const list = document.getElementById('favoriteList');
+
+  const { data: userData, error: userError } =
+    await supabaseClient.auth.getUser();
+
+  if (userError || !userData.user) {
+    list.textContent = '请先登录后查看收藏。';
+    return;
+  }
+
+  const { data, error } = await supabaseClient
+    .from('favorites')
+    .select('id, resource_id, resources(id, title, category, description, resource_url)')
+    .eq('user_id', userData.user.id)
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    list.textContent = '读取收藏失败：' + error.message;
+    console.error(error);
+    return;
+  }
+
+  list.innerHTML = '';
+
+  if (!data || data.length === 0) {
+    list.textContent = '你还没有收藏任何资源。';
+    return;
+  }
+
+  data.forEach(favorite => {
+    const resource = favorite.resources;
+
+    if (!resource) return;
+
+    const item = document.createElement('div');
+    item.style.cssText =
+      'padding:12px;margin:10px 0;border:1px solid #ddd;border-radius:8px;';
+
+    const title = document.createElement('h4');
+    title.textContent = resource.title || '未命名资源';
+
+    const category = document.createElement('p');
+    category.textContent = '分类：' + (resource.category || '未分类');
+
+    const description = document.createElement('p');
+    description.textContent = resource.description || '暂无描述';
+
+    const viewButton = document.createElement('button');
+    viewButton.textContent = '查看资源';
+    viewButton.addEventListener('click', () => {
+      if (resource.resource_url) {
+        window.open(resource.resource_url, '_blank', 'noopener');
+      } else {
+        alert('该资源暂时没有链接。');
+      }
+    });
+
+    const deleteButton = document.createElement('button');
+    deleteButton.textContent = '取消收藏';
+    deleteButton.style.marginLeft = '10px';
+
+    deleteButton.addEventListener('click', async () => {
+      const { error: deleteError } = await supabaseClient
+        .from('favorites')
+        .delete()
+        .eq('id', favorite.id);
+
+      if (deleteError) {
+        alert('取消收藏失败：' + deleteError.message);
+        return;
+      }
+
+      item.remove();
+
+      if (!list.querySelector('div')) {
+        list.textContent = '你还没有收藏任何资源。';
+      }
+    });
+
+    item.append(title, category, description, viewButton, deleteButton);
+    list.appendChild(item);
+  });
+}
 
     async function loadProfile() {
       const { data, error } = await supabaseClient.auth.getUser();
@@ -248,7 +337,8 @@ document.getElementById('avatarFile').addEventListener('change', function () {
     document.getElementById('avatar').src = URL.createObjectURL(file);
   }
 });
-    loadProfile();
+loadProfile();
+loadFavorites();
   </script>
 </body>
 </html>
