@@ -256,6 +256,61 @@ async function loadMyResources() {
       }
     });
 
+    const editButton = document.createElement('button');
+    editButton.textContent = '编辑资源';
+    editButton.style.cssText =
+      'margin-left:10px;background:#6654d9;color:white;border:0;padding:8px 12px;border-radius:6px;';
+
+    editButton.addEventListener('click', async () => {
+      const newTitle = prompt('修改资源名称：', resource.title || '');
+      if (newTitle === null) return;
+
+      const newCategory = prompt('修改资源分类：', resource.category || '');
+      if (newCategory === null) return;
+
+      const newDescription = prompt('修改资源介绍：', resource.description || '');
+      if (newDescription === null) return;
+
+      const newUrl = prompt('修改网盘分享链接：', resource.resource_url || '');
+      if (newUrl === null) return;
+
+      if (!newTitle.trim() || !newCategory.trim() || !newUrl.trim()) {
+        alert('资源名称、分类和网盘链接不能为空。');
+        return;
+      }
+
+      try {
+        const parsedUrl = new URL(newUrl.trim());
+        if (!['http:', 'https:'].includes(parsedUrl.protocol)) {
+          alert('请输入正确的网盘链接。');
+          return;
+        }
+      } catch {
+        alert('请输入正确的网盘链接。');
+        return;
+      }
+
+      const { error: updateError } = await supabaseClient
+        .from('resources')
+        .update({
+          title: newTitle.trim(),
+          category: newCategory.trim(),
+          description: newDescription.trim(),
+          resource_url: newUrl.trim()
+        })
+        .eq('id', resource.id)
+        .eq('user_id', userData.user.id);
+
+      if (updateError) {
+        alert('修改失败：' + updateError.message);
+        console.error(updateError);
+        return;
+      }
+
+      alert('资源修改成功！');
+      loadMyResources();
+    });
+
     const deleteButton = document.createElement('button');
     deleteButton.textContent = '删除资源';
     deleteButton.style.cssText =
@@ -285,7 +340,7 @@ async function loadMyResources() {
       }
     });
 
-    item.append(title, category, description, viewButton, deleteButton);
+   item.append(title, category, description, viewButton, editButton, deleteButton);
     list.appendChild(item);
   });
 }
