@@ -96,11 +96,18 @@
   </label>
 
   <input
-    id="coverFile"
-    type="file"
-    accept="image/*"
-    style="display:block;width:100%;margin-bottom:10px;"
-  >
+  id="coverFile"
+  type="file"
+  accept="image/*"
+  style="display:block;width:100%;margin-bottom:10px;"
+  onchange="
+    const preview = document.getElementById('coverPreview');
+    if (this.files.length > 0) {
+      preview.src = URL.createObjectURL(this.files[0]);
+      preview.style.display = 'block';
+    }
+  "
+>
 
   <img
     id="coverPreview"
