@@ -61,7 +61,14 @@
   <main>
     <h2>我的个人资料</h2>
     <p>欢迎来到紫云资源会员中心。</p>
-
+<div class="info">
+  <div>
+    <strong>我的昵称：</strong>
+    <input id="nickname" type="text" placeholder="请输入昵称"
+      maxlength="30" style="padding:8px;width:65%;border:1px solid #ddd;border-radius:6px;">
+    <button id="saveNickname">保存昵称</button>
+  </div>
+</div>
     <div class="info">
       <div><strong>登录邮箱：</strong><span id="email">正在读取...</span></div>
       <div><strong>账号状态：</strong><span id="status">正在读取...</span></div>
@@ -92,6 +99,8 @@
       }
 
       const user = data.user;
+      document.getElementById('nickname').value =
+  user.user_metadata?.nickname || '';
       document.getElementById('email').textContent = user.email || '未提供';
       document.getElementById('status').textContent =
         user.email_confirmed_at ? '邮箱已验证' : '邮箱尚未验证';
@@ -100,7 +109,26 @@
           ? new Date(user.created_at).toLocaleDateString('zh-CN')
           : '暂无资料';
     }
+document.getElementById('saveNickname').addEventListener('click', async () => {
+  const nickname = document.getElementById('nickname').value.trim();
 
+  if (!nickname) {
+    document.getElementById('message').textContent = '请输入昵称后再保存。';
+    return;
+  }
+
+  const { error } = await supabaseClient.auth.updateUser({
+    data: { nickname: nickname }
+  });
+
+  if (error) {
+    document.getElementById('message').textContent =
+      '保存失败：' + error.message;
+    return;
+  }
+
+  document.getElementById('message').textContent = '昵称保存成功！';
+});
     document.getElementById('logout').addEventListener('click', async () => {
       const { error } = await supabaseClient.auth.signOut();
 
