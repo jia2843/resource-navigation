@@ -100,13 +100,25 @@
     type="file"
     accept="image/*"
     style="display:block;width:100%;margin-bottom:10px;"
-    onchange="
-      const preview = document.getElementById('coverPreview');
-      if (this.files.length > 0) {
-        preview.src = URL.createObjectURL(this.files[0]);
-        preview.style.display = 'block';
-      }
-    "
+ onchange="
+  const preview = document.getElementById('coverPreview');
+  const file = this.files[0];
+
+  if (!file) return;
+
+  const reader = new FileReader();
+
+  reader.onload = function(event) {
+    preview.src = event.target.result;
+    preview.style.display = 'block';
+  };
+
+  reader.onerror = function() {
+    alert('图片读取失败，请重新选择图片。');
+  };
+
+  reader.readAsDataURL(file);
+"
   >
 
   <img
