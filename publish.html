@@ -1,0 +1,200 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>发布资源 - 紫云资源</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    body {
+      margin: 0;
+      padding: 20px;
+      background: #f5f6fa;
+      font-family: Arial, sans-serif;
+    }
+    .container {
+      max-width: 600px;
+      margin: 30px auto;
+      padding: 24px;
+      background: white;
+      border-radius: 14px;
+      box-shadow: 0 3px 15px rgba(0,0,0,.06);
+    }
+    h2 {
+      text-align: center;
+      color: #333;
+    }
+    label {
+      display: block;
+      margin-top: 18px;
+      font-weight: bold;
+    }
+    input, textarea {
+      box-sizing: border-box;
+      width: 100%;
+      padding: 12px;
+      margin-top: 8px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 15px;
+    }
+    textarea {
+      min-height: 100px;
+      resize: vertical;
+    }
+    button {
+      width: 100%;
+      padding: 13px;
+      margin-top: 22px;
+      border: none;
+      border-radius: 8px;
+      background: #6654d9;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    button:disabled {
+      opacity: .6;
+      cursor: not-allowed;
+    }
+    .back {
+      display: block;
+      margin-top: 18px;
+      text-align: center;
+      color: #6654d9;
+      text-decoration: none;
+    }
+    #message {
+      text-align: center;
+      margin-top: 15px;
+      color: #333;
+      overflow-wrap: anywhere;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h2>发布资源</h2>
+
+  <form id="publishForm">
+    <label>资源名称</label>
+    <input id="title" type="text" maxlength="150"
+      placeholder="请输入资源名称" required>
+
+    <label>资源分类</label>
+    <input id="category" type="text" maxlength="50"
+      placeholder="例如：软件工具、影视资源、学习资料" required>
+
+    <label>资源介绍</label>
+    <textarea id="description"
+      placeholder="请简单介绍一下资源内容"></textarea>
+
+    <label>网盘分享链接</label>
+    <input id="resourceUrl" type="url"
+      placeholder="请粘贴网盘分享链接" required>
+
+    <button id="publishButton" type="submit">提交发布</button>
+  </form>
+
+  <p id="message"></p>
+
+  <a class="back" href="index.html">返回首页</a>
+  <a class="back" href="profile.html">返回会员中心</a>
+</div>
+
+<script>
+  const SUPABASE_URL = 'https://gnicwurwprzvvmvcvqiw.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_OChPASrHlTfjjLo8M69NcA_i1ah6hAj';
+
+  const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+  );
+
+  async function checkLogin() {
+    const { data, error } = await supabaseClient.auth.getUser();
+
+    if (error || !data.user) {
+      alert('请先登录后再发布资源。');
+      window.location.href = 'login.html';
+      return false;
+    }
+
+    return true;
+  }
+
+  document.getElementById('publishForm')
+    .addEventListener('submit', async function(event) {
+      event.preventDefault();
+
+      const button = document.getElementById('publishButton');
+      const message = document.getElementById('message');
+
+      const title = document.getElementById('title').value.trim();
+      const category = document.getElementById('category').value.trim();
+      const description = document.getElementById('description').value.trim();
+      const resourceUrl = document.getElementById('resourceUrl').value.trim();
+
+      if (!title || !category || !resourceUrl) {
+        message.textContent = '请填写资源名称、分类和网盘链接。';
+        return;
+      }
+
+      let parsedUrl;
+      try {
+        parsedUrl = new URL(resourceUrl);
+      } catch {
+        message.textContent = '请输入正确的网盘链接。';
+        return;
+      }
+
+      if (!['http:', 'https:'].includes(parsedUrl.protocol)) {
+        message.textContent = '网盘链接必须以 http:// 或 https:// 开头。';
+        return;
+      }
+
+      button.disabled = true;
+      button.textContent = '正在提交...';
+      message.textContent = '';
+
+      const { data: userData, error: userError } =
+        await supabaseClient.auth.getUser();
+
+      if (userError || !userData.user) {
+        message.textContent = '登录状态已失效，请重新登录。';
+        button.disabled = false;
+        button.textContent = '提交发布';
+        return;
+      }
+
+      const { error } = await supabaseClient
+        .from('resources')
+        .insert({
+          title: title,
+          category: category,
+          description: description,
+          resource_url: resourceUrl,
+          user_id: userData.user.id
+        });
+
+      if (error) {
+        message.textContent = '发布失败：' + error.message;
+        console.error(error);
+        button.disabled = false;
+        button.textContent = '提交发布';
+        return;
+      }
+
+      message.textContent = '发布成功！资源已提交到紫云资源。';
+      document.getElementById('publishForm').reset();
+      button.disabled = false;
+      button.textContent = '提交发布';
+    });
+
+  checkLogin();
+</script>
+
+</body>
+</html>
