@@ -205,15 +205,41 @@ async function editResource(item){
     return;
   }
 
-  const coverUrl=prompt('修改封面图片链接（没有封面可留空）：',item.cover_url||'');
-  if(coverUrl===null)return;
+  const coverFile=document.createElement('input');
+  coverFile.type='file';
+  coverFile.accept='image/*';
+
+  const choose=confirm('是否从电脑选择新的封面图片？\n点击“确定”选择图片；点击“取消”保留原封面。');
+
+  let coverUrl=item.cover_url||'';
+
+  if(choose){
+    coverFile.click();
+
+    const file=await new Promise(resolve=>{
+      coverFile.onchange=()=>resolve(coverFile.files[0]||null);
+    });
+
+    if(!file)return;
+
+    try{
+      coverUrl=await uploadCover(file);
+    }catch(error){
+      alert('图片上传失败：'+error.message);
+      return;
+    }
+  }else{
+    const newUrl=prompt('也可以填写新的封面图片链接，留空则清除封面：',coverUrl);
+    if(newUrl===null)return;
+    coverUrl=newUrl.trim();
+  }
 
   const {error}=await client.from('resources').update({
     title:title.trim(),
     category:categoryText.trim(),
     description:description.trim(),
     resource_url:resourceUrl.trim(),
-    cover_url:coverUrl.trim()
+    cover_url:coverUrl
   }).eq('id',item.id);
 
   if(error){
