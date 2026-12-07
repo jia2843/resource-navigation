@@ -247,19 +247,32 @@ style="display:none;width:100%;max-height:220px;object-fit:contain;margin-top:10
       }
            
 alert('封面网址：' + coverUrl);
-      const { error } = await supabaseClient
-        .from('resources')
-        .insert({
-          title: title,
-          category: category,
-          description: description,
-          resource_url: resourceUrl,
-          user_id: userData.user.id,
-          cover_url: coverUrl
-        });
+const { error } = await supabaseClient
+  .from('resources')
+  .insert({
+    title: title,
+    category: category,
+    description: description,
+    resource_url: resourceUrl,
+    user_id: userData.user.id,
+    cover_url: coverUrl
+  });
 
+if (error) {
+  message.textContent = '发布失败：' + error.message;
+  console.error(error);
+  button.disabled = false;
+  button.textContent = '提交发布';
+  return;
+}
 
-  checkLogin();
+message.textContent = '发布成功！资源已提交到紫云资源。';
+button.disabled = false;
+button.textContent = '提交发布';
+
+});
+
+checkLogin();
 </script>
 
 </body>
