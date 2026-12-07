@@ -245,7 +245,7 @@ style="display:none;width:100%;max-height:220px;object-fit:contain;margin-top:10
 
         coverUrl = urlData.publicUrl;
       }
-
+alert('封面网址：' + coverUrl);
       const { error } = await supabaseClient
         .from('resources')
         .insert({
